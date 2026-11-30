@@ -18,7 +18,7 @@ const GAME={
  {id:'wellness',letter:'C',name:'Connected Wellness',tag:'Use the procedure as the beginning of Arthur’s next care plan.',creates:['Confirmed follow-up','Connected medication and recovery','Continued support'],requires:['Wellness navigation','Virtual care','Named follow-up ownership'],risk:'A referral is not continuity unless capacity and ownership exist.',cost:[2,3,3],impact:[3,3,2,2,2,3],strength:'Closed-Loop Wellness',boost:[0,0,0,1,1,0]}]}],
  synergies:[['digital','network',1,1],['digital','core',0,1],['legible','core',2,1],['human','network',3,1],['human','comes',0,1],['core','adaptive',4,1],['comes','adaptive',2,1],['network','wellness',5,1],['core','wellness',1,1],['human','wellness',5,1]]
 };
-const STORAGE_KEY = 'arthur-care-well-v19';
+const STORAGE_KEY = 'arthur-care-well-v30';
 const OLD_KEY = 'arthur-care-well';
 const SCREEN_ORDER = ['intro','campus','arthur','baseline','howto','launch','d1','d2','d3','impact1','impact2','impact3','tradeoff','reveal1','reveal2','reveal3','watershed1','watershed2','watershed3','shift1','shift2','shift3','readiness','disruption','pressure','lens','commit','result','journeyResult'];
 const app = document.getElementById('app');
@@ -60,7 +60,7 @@ function load() {
   if(/^shift[1-3]$/.test(next.screen)){const n=Number(next.screen.slice(5));const key=GAME.decisions[n-1].id;if(!next.watersheds[key])next.screen=`watershed${n}`;}
   if(next.screen==='tradeoff' && (!next.tradeoff?.lost?.length || !next.choices[GAME.decisions[next.tradeoff.step-1].id]))next.screen='impact2';
   if(next.reserveApplied){const selected=next;const previous=state;state=selected;const valid=reserveAvailable() && reserveWouldHelp();state=previous;if(!valid)next.reserveApplied=false;}
-  if(['result','journeyResult'].includes(next.screen)&&!next.commitment)next.screen='commit';
+  if(next.screen==='journeyResult'&&!next.commitment)next.screen='result';
   next.completed=['result','journeyResult'].includes(next.screen);return next;
  } catch(err){console.warn('Saved game could not be restored',err);return null;}
 }
@@ -702,6 +702,11 @@ function review(){back(1);}
 app.addEventListener('click',e=>{
   const btn=e.target.closest('button[data-action]');if(!btn||btn.disabled)return;
   switch(btn.dataset.action){
+    case 'practice-start':practiceChoice=null;practiceScreen();break;
+    case 'practice-pick':if(V3_PRACTICE.some(x=>x.id===btn.dataset.option)){practiceChoice=btn.dataset.option;practiceScreen();}break;
+    case 'practice-reset':practiceChoice=null;practiceScreen();break;
+    case 'practice-done':if(!practiceChoice)break;
+    case 'practice-exit':practiceChoice=null;render();break;
     case 'begin':begin();break;
     case 'resume':resume();break;
     case 'story-home':storyHome();break;
@@ -754,4 +759,57 @@ app.addEventListener('click',e=>{
   }
 });
 // A saved unfinished game resumes on refresh; a finished game remains reviewable.
+
+/* 3.0: isolated practice and abbreviated solo progression. */
+const V3_MODELS={digital:'department',legible:'central',human:'federated',network:'coordinator',core:'shared',comes:'shared',fast:'fixed',adaptive:'flex',wellness:'response'};
+const V3_PRACTICE=[{id:'paper',name:'Printed visit guide',gain:'Information Arthur can keep',burden:'Keep printed information current',cost:[1,1,2]},{id:'reminder',name:'Appointment reminder',gain:'Convenient appointment information',burden:'Maintain accurate contact details',cost:[2,2,1]}];
+let practiceChoice=null;
+function practiceScreen(){
+ const o=V3_PRACTICE.find(x=>x.id===practiceChoice);
+ app.innerHTML='<div class="shell"><div class="topbar"><div class="brand">Arthur · Care Well 3.0</div></div><section class="panel"><div class="stage">LEARN TO PLAY · PRACTICE ONLY</div><h2>Help Arthur prepare for an appointment.</h2><p class="lede">Try a card and check your remaining capacity. Change your choice if you like. Nothing carries into the real journey, and no outcomes are revealed.</p><div class="cards">'+V3_PRACTICE.map(x=>'<article class="card"><h3>'+x.name+'</h3><div class="card-snapshot positive"><b>Gains</b><span>'+x.gain+'</span></div><div class="card-snapshot drawback"><b>ACHC takes on</b><span>'+x.burden+'</span></div><div class="costs">'+RESOURCE_NAMES.map((k,i)=>'<span class="cost">'+k+' '+x.cost[i]+'</span>').join('')+'</div><details><summary>Learn more</summary><p>Each card uses a different mix of implementation capacity. Changing your selection replaces the previous spend.</p></details><button class="primary" data-action="practice-pick" data-option="'+x.id+'" aria-pressed="'+(practiceChoice===x.id)+'">'+(practiceChoice===x.id?'✓ Selected':'Try this choice')+'</button></article>').join('')+'</div><div class="resource-ribbon"><strong>Practice capacity · separate from real game</strong><div class="resource-items">'+RESOURCE_NAMES.map((k,i)=>{const used=o?o.cost[i]:0;return '<div class="resource-item"><span>'+k+' <b>'+(4-used)+' left</b></span><div class="resource-track"><i class="'+k+'" style="width:'+used*25+'%"></i></div></div>'}).join('')+'</div></div><p role="status">'+(o?'Practice selection recorded. Try the other card to see capacity change.':'Select a practice card to begin.')+'</p><div class="actions"><button class="primary" data-action="practice-done" '+(o?'':'disabled')+'>Finish practice →</button><button class="secondary" data-action="practice-reset">Reset practice</button><button class="secondary" data-action="practice-exit">Return without practising</button></div></section></div>';
+}
+const v3Shell=shell;
+shell=function(inner,step=0){
+ const recap=ids().length?'<aside class="choice-summary" aria-label="Your investment recap">'+GAME.decisions.map(d=>'<div><small>'+({arrival:'Arrival',care:'Care',leave:'Departure'}[d.id])+'</small><strong>'+escapeHTML(option(state.choices[d.id])?.name||'Not chosen')+'</strong></div>').join('')+'</aside>':'';
+ return v3Shell(inner,step).replace('</nav>','</nav>'+recap).replace('Single player · '+escapeHTML(CFG.gameVersion||'prototype'),'Solo · 3.0');
+};
+const v3Intro=intro;
+intro=function(){v3Intro();const a=app.querySelector('.hero .actions');if(a){a.querySelector('[data-action="open-gallery"]')?.remove();const b=document.createElement('button');b.className='secondary';b.dataset.action='practice-start';b.textContent='Learn to Play · no spoilers';a.prepend(b);}};
+const v3Campus=campusScreen;
+campusScreen=function(){v3Campus();app.querySelector('[data-action="open-gallery"]')?.remove();};
+baselineFinish=function(){if(state.baselineStep!==3)return;state.screen='d1';state.helpReturn=null;event('baseline_completed');render();};
+openHelp=function(){practiceChoice=null;practiceScreen();};
+const v3Choose=choose;
+choose=function(did,oid){
+ if(!optionAvailable(did,oid))return v3Choose(did,oid);
+ const n=GAME.decisions.findIndex(d=>d.id===did)+1;
+ for(let i=n;i<GAME.decisions.length;i++)delete state.choices[GAME.decisions[i].id];
+ for(let i=n-1;i<GAME.decisions.length;i++)delete state.watersheds[GAME.decisions[i].id];
+ state.choices[did]=oid;state.watersheds[did]=V3_MODELS[oid];
+ state.readiness=null;state.tradeoff=null;state.strengthened=null;state.reserveApplied=false;state.completed=false;state.commitment=null;
+ state.screen='reveal'+n;event('decision_selected',{decision:did,option:oid,operating_model_assumption:state.watersheds[did]});render();
+};
+investmentImpact=function(n){return investmentReveal(n);};
+investmentReveal=function(n){
+ const d=GAME.decisions[n-1],id=state.choices[d.id],o=option(id);
+ if(!o){state.screen='d'+n;save();return render();}
+ const r=ARTHUR_REVEALS[id],key=state.watersheds[d.id]||V3_MODELS[id],m=WATERSHEDS[d.id].options.find(x=>x.id===key),shift=SHIFT_IMPACTS[d.id][key];
+ app.innerHTML=shell('<section class="panel arthur-reveal"><div class="stage">INVESTMENT '+n+' OF 3 · '+escapeHTML(o.name)+'</div><h2>'+escapeHTML(r.title)+'</h2><div class="reveal-layout"><div class="reveal-scene">'+investmentScene(id,'hero')+'<div class="reveal-speech">'+escapeHTML(r.voice)+'</div></div><div class="reveal-content"><div class="reveal-story">'+escapeHTML(r.moment)+'</div><div class="reveal-gain"><strong>✓ Gains</strong><p>'+escapeHTML(r.gain)+'</p></div><div class="reveal-limit"><strong>↔ ACHC takes on</strong><p>'+escapeHTML(r.limit)+'</p></div></div></div><div class="reveal-insight"><strong>Design insight</strong><span>'+escapeHTML(r.insight)+'</span></div><p class="small"><b>Working operating-model assumption:</b> '+escapeHTML(m.title)+' · subject to opening-day capacity, not a commitment.</p><details class="impact-v14-more"><summary>Optional · architecture, operations and engineering</summary><p>'+escapeHTML(shift.arch)+'</p><p>'+escapeHTML(shift.ops)+'</p><p>'+escapeHTML(shift.eng)+'</p>'+momentLinkForChoice(d.id,id)+'</details><div class="actions"><button class="primary" data-action="continue-reveal" data-step="'+n+'">'+(n===3?'Choose opening-day priority →':'Next investment →')+'</button><button class="secondary" data-action="back" data-step="'+n+'">Reconsider investment</button></div></section>',n);
+};
+continueReveal=function(n){if(!state.choices[GAME.decisions[n-1]?.id])return;state.screen=n===3?'readiness':'d'+(n+1);save();render();};
+disruption=function(){
+ if(ids().length!==3||!state.readiness){state.screen='readiness';save();return render();}
+ app.innerHTML=shell('<section class="disruption"><div class="stage">ARTHUR’S PLAN CHANGES</div><h2>One unexpected finding. A campus under pressure.</h2><p>Imaging identifies an unexpected finding. Arthur needs an additional diagnostic step and review by an independent specialist. Imaging is running 45 minutes behind, while urgent-care demand increases.</p><p>Can your investments connect the next steps, protect capacity and ensure someone owns the handoff?</p><div class="actions"><button class="primary" data-action="resolve">See what Arthur experienced →</button><button class="secondary" data-action="edit-readiness">Reconsider opening priority</button></div></section>',4);
+};
+resolveGame=function(){
+ if(ids().length!==3||!state.readiness){state.screen='readiness';save();return render();}
+ state.screen='result';state.completed=true;state.journeyStep=0;
+ event('vision_completed',{choices:state.choices,watersheds:state.watersheds,readiness:state.readiness,statuses:playState().moments.map(m=>m.status)});render();
+};
+result=function(){
+ if(ids().length!==3||!state.readiness){state.screen='readiness';save();return render();}
+ const p=playState(),d=designOutput();
+ app.innerHTML=shell('<section class="panel v12-result"><div class="stage">ARTHUR’S EXPERIENCE · YOUR ACHC VISION</div><h2>'+escapeHTML(p.headline)+'</h2><p class="lede">Your decisions made a difference. Here is what worked and what still needs to connect.</p><div class="v12-strategy-grid">'+p.moments.map((m,i)=>'<article class="strategy-tile"><img style="width:100%;max-height:150px;object-fit:cover" src="'+assetURL('assets/'+JOURNEY_IMAGES[i])+'" alt="Illustrative '+escapeHTML(m.key)+' environment"><div class="strategy-tile-body">'+stamp(m)+'<h3>'+escapeHTML(m.title)+'</h3><p>'+escapeHTML(m.detail)+'</p><details><summary>Design insight</summary><p>'+escapeHTML(m.why)+'</p></details></div></article>').join('')+'</div><div class="reveal-insight"><strong>Your opening priority</strong><span>'+escapeHTML(option(state.choices[state.readiness.priority]).name)+' · '+(modelActive(state.readiness.priority)?'Operating model active':'Full operating model phased')+'</span></div><details><summary>Explore design requirements and operating assumptions</summary><div class="implication-grid">'+implications('Operations',d.operations)+implications('Place',d.place)+implications('Information',d.information)+implications('Foundation',d.foundation)+'</div>'+watershedDesignNotes().map(x=>'<p>'+escapeHTML(x)+'</p>').join('')+'</details><div class="actions"><button class="primary" data-action="restart">Play again</button><button class="secondary" data-action="open-gallery">Explore Futures</button><button class="secondary" data-action="go-commit">Optional design commitment</button><button class="secondary" data-action="copy-brief">Copy design brief</button></div><div id="msg" role="status"></div></section>',5);
+};
+
 render();
