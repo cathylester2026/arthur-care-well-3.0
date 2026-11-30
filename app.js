@@ -701,7 +701,12 @@ function review(){back(1);}
 // All UI actions are delegated here: no inline JS strings and no accidental page reloads.
 app.addEventListener('click',e=>{
   const btn=e.target.closest('button[data-action]');if(!btn||btn.disabled)return;
+  if(f31?.locked&&['future-toggle','future-confirm','future-invest','future-horizon','future-activate','future-priority','future-next','future-back','future-activation-done','nav-edit'].includes(btn.dataset.action))return;
   switch(btn.dataset.action){
+    case 'nav-review':navReview(btn.dataset.dest||'portfolio');break;
+    case 'nav-return':navReturn();break;
+    case 'nav-edit':navEdit(btn.dataset.dest);break;
+    case 'nav-back':navBack();break;
     case 'future-start':futureStart();break;
     case 'future-horizon':futureHorizon(btn.dataset.option,btn.dataset.horizon);break;
     case 'future-legacy':futureLegacy();break;
@@ -859,7 +864,7 @@ function fmodel(picks,priority){
  return {id,choice:choice.title,status,active:active[id],missing,enabled,gain:choice.gain,trade:choice.trade};
  });return result;
 }
-function fwrap(html){fsave();app.innerHTML='<div class="shell"><div class="topbar"><div class="brand">Arthur · Care Well 3.5</div><button class="secondary" data-action="future-home">Home</button></div>'+html+'</div>';}
+function fwrap(html){fsave();app.innerHTML='<div class="shell"><div class="topbar"><div class="brand">Arthur · Care Well 3.6</div><button class="secondary" data-action="future-home">Home</button></div>'+html+'</div>';}
 function frecap(){const t=fspent(f31.picks,f31.active||[]);return '<div class="choice-summary">'+f31.order.map(id=>'<div><small>'+fesc(fget(id).shift)+'</small><strong>'+(f31.picks[id]===undefined?'Not chosen':fesc(fget(id).choices[f31.picks[id]].title))+'</strong></div>').join('')+'</div><div class="resource-ribbon"><strong>Implementation capacity</strong><div class="resource-items">'+RESOURCE_NAMES.map((k,j)=>'<div class="resource-item"><span>'+k+' <b>'+(F31_BUDGET[j]-t[j])+' left</b></span><div class="resource-track"><i class="'+k+'" style="width:'+100*t[j]/F31_BUDGET[j]+'%"></i></div></div>').join('')+'</div></div>';}
 function fpic(id,i){return '<img loading="eager" style="width:100%;height:clamp(100px,18vh,170px);object-fit:cover;border-radius:12px" src="'+assetURL('assets/'+F31_IMAGES[id]+'-'+i+'.webp')+'" alt="Illustrative '+fesc(fget(id).shift)+' environment">';}
 function futureStart(){f31={stage:'story',order:[],picks:{},index:0,active:[],sessionId:newId(),mode:'solo',moment:0};state=fresh();state.screen='campus';render();}
@@ -991,7 +996,7 @@ function f33Legacy(p,h){return fm().map(m=>{const i=p[m.id];if(i===undefined)ret
 let practiceHorizon='now';
 practiceScreen=function(){
  const o=V3_PRACTICE.find(x=>x.id===practiceChoice),cost=x=>x.id==='reminder'&&practiceHorizon==='enable'?[1,1,0]:x.cost;
- app.innerHTML='<div class="shell"><div class="topbar"><div class="brand">Arthur · Care Well 3.5</div></div><section class="panel f33-panel"><div class="stage">LEARN TO PLAY · NO SPOILERS</div><h2>Practice a choice before meeting Arthur.</h2><p class="lede">In the real journey, choose three of six futures, then one direction per future. Here, try a neutral example. No real outcomes are revealed.</p><div class="cards">'+V3_PRACTICE.map(x=>'<article class="card"><h3>'+fesc(x.name)+'</h3>'+(x.id==='reminder'?'<div class="f33-horizons"><button class="'+(practiceHorizon==='now'?'primary':'secondary')+'" data-action="practice-horizon" data-horizon="now">Opening day</button><button class="'+(practiceHorizon==='enable'?'primary':'secondary')+'" data-action="practice-horizon" data-horizon="enable">Enable future</button></div>':'<div class="stage">Opening day</div>')+'<div class="card-snapshot positive"><b>Gains / protect</b><span>'+fesc(x.id==='reminder'&&practiceHorizon==='enable'?'Reserve a future reminder interface; no live reminders yet.':x.gain)+'</span></div><div class="card-snapshot drawback"><b>ACHC takes on</b><span>'+fesc(x.id==='reminder'&&practiceHorizon==='enable'?'Later integration and staffing still required.':x.burden)+'</span></div><div class="costs">'+RESOURCE_NAMES.map((k,i)=>'<span class="cost">'+k+' '+cost(x)[i]+'</span>').join('')+'</div><button class="primary" data-action="practice-pick" data-option="'+x.id+'" aria-pressed="'+(practiceChoice===x.id)+'">'+(practiceChoice===x.id?'✓ Selected':'Try this choice')+'</button></article>').join('')+'</div><div class="resource-ribbon"><strong>Practice capacity · resets before play</strong><div class="resource-items">'+RESOURCE_NAMES.map((k,i)=>{const used=o?cost(o)[i]:0;return '<div class="resource-item"><span>'+k+' <b>'+(4-used)+' left</b></span><div class="resource-track"><i class="'+k+'" style="width:'+used*25+'%"></i></div></div>'}).join('')+'</div></div><p><b>Capital</b> = physical provisions · <b>Change</b> = integration and governance · <b>Operations</b> = people and support.</p><p>Unavailable choices would leave too little capacity to finish. Unspent Change and Operations may support one limited manual response. Future enablement preserves options, not live services.</p><div class="actions"><button class="primary" data-action="practice-done" '+(o?'':'disabled')+'>Finish practice →</button><button class="secondary" data-action="practice-reset">Reset practice</button><button class="secondary" data-action="practice-exit">Return home</button></div></section></div>';
+ app.innerHTML='<div class="shell"><div class="topbar"><div class="brand">Arthur · Care Well 3.6</div></div><section class="panel f33-panel"><div class="stage">LEARN TO PLAY · NO SPOILERS</div><h2>Practice a choice before meeting Arthur.</h2><p class="lede">In the real journey, choose three of six futures, then one direction per future. Here, try a neutral example. No real outcomes are revealed.</p><div class="cards">'+V3_PRACTICE.map(x=>'<article class="card"><h3>'+fesc(x.name)+'</h3>'+(x.id==='reminder'?'<div class="f33-horizons"><button class="'+(practiceHorizon==='now'?'primary':'secondary')+'" data-action="practice-horizon" data-horizon="now">Opening day</button><button class="'+(practiceHorizon==='enable'?'primary':'secondary')+'" data-action="practice-horizon" data-horizon="enable">Enable future</button></div>':'<div class="stage">Opening day</div>')+'<div class="card-snapshot positive"><b>Gains / protect</b><span>'+fesc(x.id==='reminder'&&practiceHorizon==='enable'?'Reserve a future reminder interface; no live reminders yet.':x.gain)+'</span></div><div class="card-snapshot drawback"><b>ACHC takes on</b><span>'+fesc(x.id==='reminder'&&practiceHorizon==='enable'?'Later integration and staffing still required.':x.burden)+'</span></div><div class="costs">'+RESOURCE_NAMES.map((k,i)=>'<span class="cost">'+k+' '+cost(x)[i]+'</span>').join('')+'</div><button class="primary" data-action="practice-pick" data-option="'+x.id+'" aria-pressed="'+(practiceChoice===x.id)+'">'+(practiceChoice===x.id?'✓ Selected':'Try this choice')+'</button></article>').join('')+'</div><div class="resource-ribbon"><strong>Practice capacity · resets before play</strong><div class="resource-items">'+RESOURCE_NAMES.map((k,i)=>{const used=o?cost(o)[i]:0;return '<div class="resource-item"><span>'+k+' <b>'+(4-used)+' left</b></span><div class="resource-track"><i class="'+k+'" style="width:'+used*25+'%"></i></div></div>'}).join('')+'</div></div><p><b>Capital</b> = physical provisions · <b>Change</b> = integration and governance · <b>Operations</b> = people and support.</p><p>Unavailable choices would leave too little capacity to finish. Unspent Change and Operations may support one limited manual response. Future enablement preserves options, not live services.</p><div class="actions"><button class="primary" data-action="practice-done" '+(o?'':'disabled')+'>Finish practice →</button><button class="secondary" data-action="practice-reset">Reset practice</button><button class="secondary" data-action="practice-exit">Return home</button></div></section></div>';
 };
 const F35_VOICE=[
  ['I knew where to go. That made a difference.','I found my way, but I still needed to ask someone.','I wasn’t sure where I was meant to go.'],
@@ -1011,5 +1016,58 @@ const F35_HORIZONS=[
  ['Operations','Shared capacity visibility and accountable cross-service coordination.','Explore regional orchestration across campus, community and home.','operations','connected'],
  ['Place','Adaptable clinical rooms, expandable infrastructure and hybrid consultation.','Explore conversion of compatible spaces and new campus connections.','adapt','distributed']];
 function futureHorizonClose(){if(!f31||!['legacy','horizonClose'].includes(f31.stage))return;f31.stage='horizonClose';const rows=f33Legacy(f31.picks,f31.horizons);const provision=id=>rows.find(x=>x.id===id);fwrap('<section class="panel f33-panel"><div class="stage">DESIGN TEAM CLOSEOUT · +10 / +20 YEARS</div><h2>What will your campus be ready to become?</h2><p class="lede">Illustrative scenarios, not forecasts or approved campus plans. No additional investment choices.</p><div class="f35-horizon-grid"><div><h3>+10 years · anticipated shifts</h3><img class="f35-horizon-img" src="assets/shift-leave-fixed.webp" alt="Illustrative specialized and configurable clinical settings">'+F35_HORIZONS.map(([t,a])=>'<p><b>'+t+'</b> · '+fesc(a)+'</p>').join('')+'</div><div><h3>+20 years · longer-shot possibilities</h3><img class="f35-horizon-img" src="assets/shift-leave-response.webp" alt="Conceptual regional coordination network, not a proposed command centre">'+F35_HORIZONS.map(([t,a,b])=>'<p><b>'+t+'</b> · '+fesc(b)+'</p>').join('')+'</div></div><details><summary>How your portfolio connects to these futures</summary>'+F35_HORIZONS.map(([t,a,b,...ids])=>'<p><b>'+t+':</b> '+ids.map(id=>{const x=provision(id);return fesc(x.title)+' — '+f33Status(x.horizon);}).join(' · ')+'</p>').join('')+'<p>Selected provisions may reduce later retrofit; remaining prerequisites require validation. No speculative capability is assumed to be implemented.</p></details><div class="reveal-insight"><strong>One team commitment</strong><span>Agree on one design provision to protect now, one operating dependency to resolve, and one assumption to revisit as the campus evolves.</span></div><div class="actions"><button class="primary" data-action="future-reset">Build another vision</button><button class="secondary" data-action="future-legacy">Review design legacy</button><button class="secondary" data-action="future-home">Home</button></div></section>');}
+
+
+/* 3.6 navigation: draft editing and read-only review are separate operations. */
+const NAV_LOCK_STAGES=['disruption','result','finale','legacy','horizonClose'];
+let navOrigin=null;
+const navLocked=()=>!!f31&&(f31.locked||NAV_LOCK_STAGES.includes(f31.stage));
+const navWrapOriginal=fwrap;
+fwrap=function(html){
+ if(f31&&NAV_LOCK_STAGES.includes(f31.stage))f31.locked=true;
+ if(!f31)return navWrapOriginal(html);
+ const locked=navLocked(),story=f31.stage==='story';
+ const nav='<div class="nav36" aria-label="Journey navigation"><span class="nav36-status">'+(locked?'Portfolio locked · review only':'Draft portfolio · changes allowed')+'</span><div class="nav36-actions">'+(f31.stage!=='select'?'<button class="secondary" data-action="nav-back">← Previous</button>':'')+'<button class="secondary" data-action="nav-review" data-dest="story">Review Arthur</button><button class="secondary" data-action="nav-review" data-dest="portfolio">Review portfolio</button>'+(!locked&&f31.stage!=='select'?'<button class="secondary" data-action="nav-edit" data-dest="select">Edit futures (reset investments)</button>':'')+'</div></div>';
+ navWrapOriginal(nav+html);
+};
+const navLoad=fload;
+fload=function(){const x=navLoad();if(x&&NAV_LOCK_STAGES.includes(x.stage))x.locked=true;return x;};
+const navStart=futureStart;
+futureStart=function(){navOrigin=null;navStart();};
+const navHome=futureHome;
+futureHome=function(){navOrigin=null;navHome();};
+const navConfirm=futureActivationDone;
+futureActivationDone=function(){if(f31?.stage!=='activation'||navLocked())return;f31.locked=true;navConfirm();};
+function navReview(dest){
+ if(!f31)return;
+ navOrigin={stage:f31.stage,index:f31.index,moment:f31.moment};
+ let body='';
+ if(dest==='story'){
+ body='<h2>Arthur and his planned visit</h2><p>Arthur, 72, is preparing for an outpatient procedure. He wants clarity, continuity and confidence.</p><div class="cards">'+BASELINE_STOPS.map(x=>'<article class="card"><h3>'+fesc(x.name)+'</h3><p>'+fesc(x.question)+'</p><p>'+fesc(x.issue)+'</p></article>').join('')+'</div>';
+ }else{
+ body='<h2>Your design decisions</h2>'+frecap()+'<div class="cards">'+f31.order.map((id,j)=>{const i=f31.picks[id],c=i===undefined?null:fget(id).choices[i];return '<article class="card"><div class="stage">INVESTMENT '+(j+1)+'</div><h3>'+fesc(c?c.title:fget(id).shift)+'</h3>'+(c?'<p><b>'+f33Status(f31.horizons[id])+'</b></p><p>'+fesc(f31.horizons[id]==='enable'?F33_PROVISIONS[id][i]:c.gain)+'</p><p><b>Design:</b> '+fesc(c.arch)+'</p>':'<p>Not chosen yet.</p>')+(!navLocked()&&c?'<button class="secondary" data-action="nav-edit" data-dest="'+j+'">Edit this and later rounds</button>':'')+'</article>';}).join('')+'</div>';
+ }
+ app.innerHTML='<div class="shell"><div class="topbar"><div class="brand">Arthur · Care Well 3.6</div></div><section class="panel"><div class="stage">REVIEW · '+(navLocked()?'LOCKED':'DRAFT')+'</div>'+body+'<div class="actions"><button class="primary" data-action="nav-return">Return to your current screen →</button></div></section></div>';
+}
+function navReturn(){
+ if(!f31||!navOrigin)return;const o=navOrigin;navOrigin=null;f31.stage=o.stage;f31.index=o.index;f31.moment=o.moment;
+ if(o.stage==='select')return futureSelect();if(o.stage==='invest')return futureRound();if(o.stage==='reveal')return futureReveal33();if(o.stage==='activation')return futureActivation();if(o.stage==='disruption')return futureDisruption();if(o.stage==='result')return futureResult();if(o.stage==='finale')return futureFinale();if(o.stage==='legacy')return futureLegacy();if(o.stage==='horizonClose')return futureHorizonClose();
+}
+function navEdit(dest){
+ if(!f31||navLocked())return;navOrigin=null;
+ if(dest==='select'){f31.picks={};f31.horizons={};f31.preview={};f31.index=0;f31.stage='select';return futureSelect();}
+ const j=Number(dest);if(!Number.isInteger(j)||j<0||j>2||f31.picks[f31.order[j]]===undefined)return;
+ for(let k=j;k<3;k++){delete f31.picks[f31.order[k]];delete f31.horizons[f31.order[k]];}
+ f31.index=j;f31.preview={};futureRound();
+}
+function navBack(){
+ if(!f31)return;
+ if(!navLocked())return futureBack();
+ if(f31.stage==='disruption')return navReview('portfolio');
+ if(f31.stage==='result'){if(f31.moment>0){f31.moment--;return futureResult();}f31.stage='disruption';return futureDisruption();}
+ if(f31.stage==='finale'){f31.stage='result';f31.moment=5;return futureResult();}
+ if(f31.stage==='legacy'){f31.stage='finale';return futureFinale();}
+ if(f31.stage==='horizonClose')return futureLegacy();
+}
 
 render();
