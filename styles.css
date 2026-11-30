@@ -444,3 +444,40 @@ button:disabled{cursor:not-allowed;opacity:.56;transform:none}
 .tradeoff-reveal{padding:26px 32px!important}.tradeoff-reveal h2{font-size:clamp(1.8rem,3.2vw,2.6rem);line-height:1.13;margin:8px 0}.tradeoff-reveal .lede{font-size:1rem;margin:7px 0 15px}
 .tradeoff-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tradeoff-two article{border-radius:15px;padding:19px;border:1px solid #d1e6da}.tradeoff-gain{background:#e8f5ee}.tradeoff-phase{background:#fff1df;border-color:#f2d9b6!important}.tradeoff-two span,.tradeoff-arthur span{font-size:.73rem;letter-spacing:.07em;font-weight:850;color:#1a6a52}.tradeoff-two h3{font-size:1.3rem;margin:8px 0}.tradeoff-two p{font-size:.97rem;line-height:1.43;margin:0}.tradeoff-arthur{margin:14px 0 10px;display:flex;align-items:start;gap:15px;background:#f3f8f5;padding:16px;border-radius:16px}.tradeoff-arthur p{margin:7px 0;line-height:1.4}.tradeoff-symbol{height:48px;width:48px;flex:none;background:#155b46;color:white;border-radius:50%;display:grid;place-items:center;font-size:1.4rem;font-weight:900}.tradeoff-takeaway{padding:13px 17px;background:#16483a;color:#fff;border-radius:12px;display:grid;gap:5px}.tradeoff-takeaway b{color:#9bdfc7;font-size:.7rem;letter-spacing:.08em}.tradeoff-takeaway span{font-size:1.05rem;font-weight:750}.tradeoff-details{margin-top:10px;padding:11px 14px;border:1px solid #d6e6de;border-radius:12px}.tradeoff-reveal .actions{margin-top:12px}.readiness-guardrail{background:#eff5f1;border-left:4px solid #2d806c;border-radius:10px;padding:12px 16px;margin-top:12px}.readiness-guardrail strong{font-size:.78rem;letter-spacing:.05em;color:#1a6250}.readiness-guardrail p{font-size:.88rem;line-height:1.4;margin:7px 0 0}
 @media(max-width:700px){.tradeoff-reveal{padding:16px!important}.tradeoff-two{grid-template-columns:1fr}.tradeoff-two article{padding:13px}.tradeoff-two h3{font-size:1.15rem}.tradeoff-arthur{padding:12px;gap:9px}.tradeoff-symbol{width:34px;height:34px;font-size:1rem}.tradeoff-reveal .actions{display:grid}.tradeoff-reveal .actions button{width:100%}}
+
+/* 3.0 compact story pages. Preserve readable mobile stacking. */
+.arthur-photo img{display:block;width:100%;height:clamp(210px,38vh,340px);object-fit:cover;object-position:25% 40%}
+.shell:has(.story-panel){padding-top:10px;padding-bottom:12px}
+.shell:has(.story-panel) .topbar{margin-bottom:8px}
+.shell:has(.story-panel) .chapter-map{margin:6px auto 10px;padding:6px}
+.shell:has(.story-panel) .footerline{display:none}
+.story-panel{padding:clamp(14px,2.4vw,30px)}
+.story-panel .story-step{margin-bottom:5px}
+.story-panel h2{font-size:clamp(1.65rem,3.2vw,2.8rem);line-height:1.1;margin:4px 0 10px}
+.story-panel .lede{font-size:clamp(.9rem,1.3vw,1.1rem);line-height:1.35;margin:6px 0 10px}
+.story-panel .journey-track{margin:10px 0;gap:6px}
+.story-panel .journey-node{padding:7px 5px;gap:3px}
+.story-panel .journey-number{width:25px;height:25px}
+.story-panel .baseline-scene,.story-panel .baseline-scene img{height:clamp(190px,33vh,300px);min-height:0}
+.story-panel .baseline-text{padding:14px 18px}
+.story-panel .baseline-text h3{font-size:clamp(1.1rem,1.8vw,1.55rem);margin:5px 0}
+.story-panel .baseline-text blockquote{margin:6px 0;font-size:1rem;line-height:1.3}
+.story-panel .baseline-dependency{margin-top:4px;padding-top:6px}
+.story-panel .baseline-dependency p{margin:4px 0;line-height:1.3}
+.story-panel .baseline-values{margin:8px 0}
+.story-panel .actions{margin:10px 0 4px}
+.story-panel .small{margin:5px 0;line-height:1.25}
+.story-panel .arthur-layout{margin:10px 0;gap:14px}
+.story-panel .arthur-story{padding:15px;gap:8px}
+.story-panel .arthur-story p{line-height:1.35}
+.story-panel .arthur-quote{font-size:clamp(1rem,1.6vw,1.3rem);line-height:1.3}
+@media (max-width:760px){
+ .story-panel .baseline-stage,.story-panel .arthur-layout{grid-template-columns:1fr}
+ .story-panel .baseline-scene,.story-panel .baseline-scene img,.arthur-photo img{height:clamp(130px,23vh,210px)}
+ .story-panel .journey-node small{display:none}
+ .story-panel .journey-track{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .story-panel .journey-node strong{font-size:.68rem;overflow-wrap:anywhere}
+ .story-panel .baseline-text{padding:10px}
+ .story-panel .baseline-values{display:none}
+ .story-panel .actions{gap:6px}
+}
