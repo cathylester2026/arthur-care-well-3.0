@@ -498,3 +498,6 @@ button:disabled{cursor:not-allowed;opacity:.56;transform:none}
 .f38-clues{background:#eff5f1;border-radius:12px;padding:8px 12px;margin:8px 0 12px;font-size:.85rem;line-height:1.35}.f38-clues p{margin:5px 0}.f38-clues b{color:#245b49}.f38-envelope{margin:12px 0}.f38-limit{color:#754322;line-height:1.4;margin:8px 0}.f38-select .card{min-width:0}.f38-select .card button{white-space:normal}@media(max-width:700px){.f38-clues{padding:6px 9px;font-size:.8rem}.f38-envelope{font-size:.88rem}}
 
 .f39-reserve{margin:16px 0;background:#fff;color:#102820;padding:16px;border-radius:14px}.f39-reserve .actions{margin-top:8px}.f39-reserve button{white-space:normal}.f39-reserve button[aria-pressed="true"]{outline:3px solid #75aa91;outline-offset:2px}@media(max-width:700px){.f39-reserve .actions{display:grid}.f39-reserve button{width:100%}}
+
+/* 3.9.1 pilot record */
+.f391-pilot{margin:16px 0;padding:16px;display:grid;gap:8px}.f391-pilot label{font-size:.85rem;font-weight:700}.f391-pilot textarea{width:100%;min-height:55px;resize:vertical;font:inherit;color:var(--ink);padding:10px;border:1px solid #a9beb1;border-radius:10px;background:#fff}.f391-pilot textarea:focus-visible{outline:2px solid #2d806c}.f391-pilot .actions{margin-top:4px}.f391-previous{margin:12px 0}@media(max-width:700px){.f391-pilot .actions{display:grid}.f391-pilot button{width:100%;white-space:normal}}
