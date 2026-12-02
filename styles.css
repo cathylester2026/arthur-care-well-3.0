@@ -493,3 +493,8 @@ button:disabled{cursor:not-allowed;opacity:.56;transform:none}
 .nav36{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin:0 0 10px;padding:8px 12px;border:1px solid #c3d7cc;border-radius:10px;background:#f2f7f4}.nav36-status{font-size:.8rem;font-weight:700;color:#286650}.nav36-actions{display:flex;flex-wrap:wrap;gap:5px}.nav36-actions button{font-size:.75rem;padding:6px 10px;min-height:32px}@media(max-width:760px){.nav36{align-items:flex-start}.nav36-actions{width:100%}.nav36-actions button{flex:1 1 auto}}
 
 .scene36-placeholder{min-height:180px;height:100%;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:22px;background:#e3eee7;color:#204d3e;border-radius:12px}.scene36-placeholder strong{font-size:1.4rem}.scene36-placeholder p{margin:0}.scene36-placeholder small{opacity:.8}.arthur-photo .canonical-arthur{object-position:35% 20%}
+
+/* 3.8 strategic clarity */
+.f38-clues{background:#eff5f1;border-radius:12px;padding:8px 12px;margin:8px 0 12px;font-size:.85rem;line-height:1.35}.f38-clues p{margin:5px 0}.f38-clues b{color:#245b49}.f38-envelope{margin:12px 0}.f38-limit{color:#754322;line-height:1.4;margin:8px 0}.f38-select .card{min-width:0}.f38-select .card button{white-space:normal}@media(max-width:700px){.f38-clues{padding:6px 9px;font-size:.8rem}.f38-envelope{font-size:.88rem}}
+
+.f39-reserve{margin:16px 0;background:#fff;color:#102820;padding:16px;border-radius:14px}.f39-reserve .actions{margin-top:8px}.f39-reserve button{white-space:normal}.f39-reserve button[aria-pressed="true"]{outline:3px solid #75aa91;outline-offset:2px}@media(max-width:700px){.f39-reserve .actions{display:grid}.f39-reserve button{width:100%}}
