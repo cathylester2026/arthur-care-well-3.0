@@ -1137,7 +1137,7 @@ function f38PortfolioHint(){
 function f38Replay(){
  if(f31?.stage!=='horizonClose')return;
  navOrigin=null;
- const previous=f391Record();f391Archive(previous);
+ f391SaveNotes();const previous=f391Record();f391Archive(previous);
  f31={stage:'select',order:[],picks:{},horizons:{},preview:{},index:0,sessionId:newId(),mode:'solo',moment:0,locked:false,previous,replayOf:previous.sessionId};
  futureSelect();
 }
